@@ -1,0 +1,69 @@
+server:
+  port: 8003
+
+spring:
+  application:
+    name: api-gateway
+  profiles:
+    default: dev
+  config:
+    import: optional:configserver:${CONFIG_SERVER_URL:http://localhost:8001}
+  cloud:
+    gateway:
+      discovery:
+        locator:
+          enabled: true
+          lower-case-service-id: true
+      globalcors:
+        cors-configurations:
+          '[/**]':
+            allowedOrigins: "*"
+            allowedMethods: "*"
+            allowedHeaders: "*"
+      routes:
+        - id: auth-service
+          uri: lb://auth-service
+          predicates:
+            - Path=/auth/**
+        - id: user-service
+          uri: lb://user-service
+          predicates:
+            - Path=/users/**
+        - id: mentor-service
+          uri: lb://mentor-service
+          predicates:
+            - Path=/mentors/**
+        - id: skill-service
+          uri: lb://skill-service
+          predicates:
+            - Path=/skills/**
+        - id: session-service
+          uri: lb://session-service
+          predicates:
+            - Path=/sessions/**
+        - id: group-service
+          uri: lb://group-service
+          predicates:
+            - Path=/groups/**
+        - id: review-service
+          uri: lb://review-service
+          predicates:
+            - Path=/reviews/**
+
+# Recovery Settings - These ensure the gateway doesn't crash if the config server is down
+jwt:
+  secret: SkillSyncSecretKey2026XyzAbc123SuperSecure!@#
+
+info:
+  app:
+    name: SkillSync API Gateway
+    version: 1.0.0
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      show-details: always
